@@ -1,6 +1,7 @@
 from typing import List
-from Node import InputDecl, GateAssign, ASTNode
-from Token import Token
+
+from models.node import ASTNode, GateAssign, InputDecl
+from models.token import Token
 
 
 class Parser:

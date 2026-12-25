@@ -1,5 +1,7 @@
 from typing import List
-from Token import Token
+
+from models.token import Token
+
 
 def lex(source: str) -> List[Token]:
     tokens = []

@@ -1,6 +1,6 @@
 from typing import List
 
-from Node import ASTNode, InputDecl, GateAssign
+from models.node import ASTNode, GateAssign, InputDecl
 
 
 def analyze(nodes: List[ASTNode]):
