@@ -58,12 +58,12 @@ def fits_path(start: Coord, new: list[Coord], air: Optional[Coord],
     return True
 
 
-def neighbors(node: Node, net: str, grid: Grid, tree: dict) -> Iterator[tuple[Node, float]]:
-    """All legal ways to extend the wire from `node`, with their base cost."""
-    own = [*tree.values(), *node.chain()]
-    occupied = {n.pos for n in own} | {n.repeater for n in own if n.repeater}
-    airs = {n.air for n in own if n.air}
+def neighbors(node: Node, net: str, grid: Grid, occupied: set,
+              airs: set) -> Iterator[tuple[Node, float]]:
+    """All legal ways to extend the wire from `node`, with their base cost.
 
+    `occupied` and `airs` describe the net's own tree and the path up to `node`.
+    """
     x, y, z = node.pos
     for dx, dz in SIDES:
         # dust: flat, one up, one down

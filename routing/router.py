@@ -34,6 +34,20 @@ def find_path(net: str, tree: dict[Coord, Node], target: Coord, grid: Grid,
     heapq.heapify(pending_nodes)
     visited_states: dict[Coord, list[tuple[float, int]]] = {}
 
+    # what the tree occupies is fixed for this search, so collect it only once
+    tree_occupied = {n.pos for n in tree.values()}
+    tree_occupied |= {n.repeater for n in tree.values() if n.repeater}
+    tree_airs = {n.air for n in tree.values() if n.air}
+    own = {n: (tree_occupied, tree_airs) for n in tree.values()}
+
+    def own_blocks(node: Node) -> tuple[set, set]:
+        """The parent's sets plus this node; parents are expanded first."""
+        if node not in own:
+            occupied, airs = own[node.parent]
+            added = {node.pos, node.repeater} if node.repeater else {node.pos}
+            own[node] = (occupied | added, airs | {node.air} if node.air else airs)
+        return own[node]
+
     while pending_nodes:
         _, _, cost, node = heapq.heappop(pending_nodes)
         # the pin behind the target takes one more step of signal
@@ -49,7 +63,7 @@ def find_path(net: str, tree: dict[Coord, Node], target: Coord, grid: Grid,
             continue
         previous_visits.append((cost, node.strength))
 
-        for next_node, step_cost in neighbors(node, net, grid, tree):
+        for next_node, step_cost in neighbors(node, net, grid, *own_blocks(node)):
             total_cost = (
                 cost
                 + step_cost
