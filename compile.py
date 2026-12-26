@@ -9,8 +9,8 @@ from parser import Parser
 from placement.placer import place
 from routing.grid import Grid
 from routing.router import RoutingError, route
-
-ATTEMPTS = 12
+from placement import placer
+ATTEMPTS = 10
 
 
 def compile_source(source: str):
@@ -23,7 +23,7 @@ def compile_source(source: str):
 
     for attempt in range(ATTEMPTS):
         component_spacing = 2 + attempt
-        routing_channel = 6 + 2 * attempt
+        routing_channel = placer.CHANNEL_LENGTH + 2 * attempt
         origins = place(
             netlist,
             component_cells,

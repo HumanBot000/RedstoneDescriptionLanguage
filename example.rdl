@@ -1,12 +1,6 @@
-in a
-in b
-in c
-in d
-
-e = nand(a,b)
-f = nand (e,b)
-g = nand(c,e)
-h = nand(g,d)
-
-out(g)
-out(h)
+in a1
+in a2
+in a3
+x = or(a1,a2,a3)
+y = nand(a1,a2,x)
+out(y)

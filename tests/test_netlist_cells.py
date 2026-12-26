@@ -2,6 +2,7 @@ import unittest
 
 from cells.mapping import map_netlist, map_to_cell
 from cells.nand_cell import nand_cell
+from cells.or_cell import or_cell
 from models.component import Component, Input, NAND, Output
 from models.node import GateAssign, InputDecl
 from models.netlist import PinRef
@@ -51,6 +52,20 @@ class NetlistAndCellTests(unittest.TestCase):
             with self.subTest(count=count):
                 with self.assertRaises(ValueError):
                     nand_cell(count)
+
+    def test_or_isolates_every_input_with_a_repeater(self):
+        for count in (1, 2, 14):
+            with self.subTest(count=count):
+                cell = or_cell(count)
+                for i in range(count):
+                    x, y, z = cell.pins[f"IN{i}"]
+                    self.assertIn("repeater[facing=north", cell.blocks[(x, y, z + 1)])
+
+    def test_or_rejects_out_of_range_input_counts(self):
+        for count in (0, 15):
+            with self.subTest(count=count):
+                with self.assertRaises(ValueError):
+                    or_cell(count)
 
     def test_map_to_cell_rejects_unknown_component_type(self):
         class Unknown(Component):

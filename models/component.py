@@ -30,6 +30,17 @@ class NAND(Component):
 
         super().__init__(id=id, ports=ports)
 
+class OR(Component):
+    def __init__(self, id: str, inputs: int = 2):
+        ports = [
+            Port(f"IN{i}", PortDirection.INPUT)
+            for i in range(inputs)
+        ]
+
+        ports.append(Port("OUT", PortDirection.OUTPUT))
+
+        super().__init__(id=id, ports=ports)
+
 class Input(Component):
     def __init__(self, id: str):
         super().__init__(id=id, ports=[Port("OUT", PortDirection.OUTPUT)])

@@ -4,7 +4,7 @@ from models.netlist import Netlist
 from placement.levelize import levelize
 
 CELL_SPACING = 2    # empty columns between neighboring cells
-CHANNEL_LENGTH = 6  # empty rows between levels, reserved for routing
+CHANNEL_LENGTH = 4  # empty rows between levels, reserved for routing
 
 
 def place(netlist: Netlist, cells: dict[str, Cell],

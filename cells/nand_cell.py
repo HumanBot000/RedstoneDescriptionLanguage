@@ -1,3 +1,4 @@
+from cells.bus import merge_bus
 from cells.cell import PIN_Y, SOLID, Cell, Coord, dust
 
 # The output pin sits in the middle of the bus, at most (inputs - 1) blocks
@@ -16,7 +17,6 @@ def nand_cell(inputs: int = 2) -> Cell:
     if not 1 <= inputs <= MAX_INPUTS:
         raise ValueError(f"NAND supports 1 to {MAX_INPUTS} inputs, got {inputs}")
 
-    bus_width = 2 * inputs - 1  # one empty column between inputs
     blocks: dict[Coord, str] = {}
     pins: dict[str, Coord] = {}
 
@@ -28,18 +28,7 @@ def nand_cell(inputs: int = 2) -> Cell:
         blocks[(x, PIN_Y, 2)] = "minecraft:redstone_wall_torch[facing=south]"
         pins[f"IN{i}"] = (x, PIN_Y, 0)
 
-    for x in range(bus_width):
-        sides = []
-        if x % 2 == 0:
-            sides.append("north")  # towards the torch
-        if x > 0:
-            sides.append("west")
-        if x < bus_width - 1:
-            sides.append("east")
-        blocks[(x, 0, 3)] = SOLID
-        blocks[(x, PIN_Y, 3)] = dust(*sides)
-
-    pins["OUT"] = (inputs - 1, PIN_Y, 3)
+    pins["OUT"] = merge_bus(blocks, inputs, z=3)
 
     return Cell(name=f"nand_{inputs}", blocks=blocks, pins=pins,
                 output_strength=15 - (inputs - 1))
