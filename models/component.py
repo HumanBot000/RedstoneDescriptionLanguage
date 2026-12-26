@@ -29,3 +29,7 @@ class NAND(Component):
         ports.append(Port("OUT", PortDirection.OUTPUT))
 
         super().__init__(id=id, ports=ports)
+
+class Input(Component):
+    def __init__(self, id: str):
+        super().__init__(id=id, ports=[Port("OUT", PortDirection.OUTPUT)])

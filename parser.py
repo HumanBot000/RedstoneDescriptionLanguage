@@ -38,12 +38,12 @@ class Parser:
         self.eat('EQ')
         gate = self.eat('GATE')
         self.eat('LPAREN')
-        in1 = self.eat('IDENT')
-        self.eat('COMMA')
-        in2 = self.eat('IDENT')
+        inputs = [self.eat('IDENT').value]
+        while self.peek().kind == 'COMMA':
+            self.eat('COMMA')
+            inputs.append(self.eat('IDENT').value)
         self.eat('RPAREN')
-        return GateAssign(target=target.value, gate=gate.value, inputs=[in1.value, in2.value], line=target.line)
-
+        return GateAssign(target=target.value, gate=gate.value, inputs=inputs, line=target.line)
 if __name__ == '__main__':
     parser = Parser(tokens=[Token(kind='IN', value='in', line=1), Token(kind='IDENT', value='a', line=1), Token(kind='IN', value='in', line=2), Token(kind='IDENT', value='b', line=2), Token(kind='IDENT', value='out', line=3), Token(kind='EQ', value='=', line=3), Token(kind='GATE', value='nand', line=3), Token(kind='LPAREN', value='(', line=3), Token(kind='IDENT', value='a', line=3), Token(kind='COMMA', value=',', line=3), Token(kind='IDENT', value='b', line=3), Token(kind='RPAREN', value=')', line=3), Token(kind='EOF', value='', line=3)])
     print(parser.parse())
