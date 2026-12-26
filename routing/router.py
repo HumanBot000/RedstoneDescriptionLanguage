@@ -119,7 +119,7 @@ def route(netlist: Netlist, cells: dict[str, Cell], origins: dict[str, Coord],
         nodes = route_net(netlist.nets[name], cells, origins, grid, penalty, history)
 
         victims = set().union(*(node.victims for node in nodes))
-        for victim in victims:
+        for victim in sorted(victims):
             grid.rip_up(victim)
             del routes[victim]
             pending.append(victim)
