@@ -1,4 +1,4 @@
-from models.component import NAND, Input
+from models.component import NAND, Input, Output
 from models.netlist import Net, Netlist, PinRef
 from models.node import ASTNode, GateAssign, InputDecl
 
@@ -11,25 +11,42 @@ def build_netlist(nodes: list[ASTNode]) -> Netlist:
     for node in nodes:
         if isinstance(node, InputDecl):
             component = Input(f"input_{node.name}")
-            signal_name = node.name
+
+            netlist.components[component.id] = component
+            netlist.nets[node.name] = Net(
+                node.name,
+                driver=PinRef(component.id, "OUT"),
+            )
+
         elif isinstance(node, GateAssign):
+            if node.gate == "out":
+                component = Output(f"output_{node.line}")
+
+                netlist.components[component.id] = component
+
+                netlist.nets[node.inputs[0]].sinks.append(
+                    PinRef(component.id, "IN")
+                )
+                continue
+
             component = GATES[node.gate](
                 f"{node.gate}_{node.target}",
                 inputs=len(node.inputs),
             )
-            signal_name = node.target
+
+            netlist.components[component.id] = component
+            netlist.nets[node.target] = Net(
+                node.target,
+                driver=PinRef(component.id, "OUT"),
+            )
+
             for input_index, source_name in enumerate(node.inputs):
                 netlist.nets[source_name].sinks.append(
                     PinRef(component.id, f"IN{input_index}")
                 )
+
         else:
             raise TypeError(f"Unknown AST node: {node!r}")
-
-        netlist.components[component.id] = component
-        netlist.nets[signal_name] = Net(
-            signal_name,
-            driver=PinRef(component.id, "OUT"),
-        )
 
     return netlist
 

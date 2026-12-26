@@ -1,3 +1,4 @@
+import secrets
 from typing import List
 
 from models.node import ASTNode, GateAssign, InputDecl
@@ -37,16 +38,31 @@ class Parser:
         return InputDecl(name=ident.value, line=tok.line)
 
     def parse_gate(self) -> GateAssign:
-        target = self.eat('IDENT')
-        self.eat('EQ')
-        gate = self.eat('GATE')
+        target = None
+        if self.peek().kind == 'IDENT':
+            target = self.eat('IDENT')
+            self.eat('EQ')
+            gate = self.eat('GATE')
+        else:
+            gate = self.eat('GATE')
+
+        line = gate.line
+
         self.eat('LPAREN')
         inputs = [self.eat('IDENT').value]
+
         while self.peek().kind == 'COMMA':
             self.eat('COMMA')
             inputs.append(self.eat('IDENT').value)
+
         self.eat('RPAREN')
-        return GateAssign(target=target.value, gate=gate.value, inputs=inputs, line=target.line)
+
+        return GateAssign(
+            target=target.value if target else None,
+            gate=gate.value,
+            inputs=inputs,
+            line=target.line if target else line,
+        )
 if __name__ == '__main__':
-    parser = Parser(tokens=[Token(kind='IN', value='in', line=1), Token(kind='IDENT', value='a', line=1), Token(kind='IN', value='in', line=2), Token(kind='IDENT', value='b', line=2), Token(kind='IDENT', value='out', line=3), Token(kind='EQ', value='=', line=3), Token(kind='GATE', value='nand', line=3), Token(kind='LPAREN', value='(', line=3), Token(kind='IDENT', value='a', line=3), Token(kind='COMMA', value=',', line=3), Token(kind='IDENT', value='b', line=3), Token(kind='RPAREN', value=')', line=3), Token(kind='EOF', value='', line=3)])
+    parser = Parser(tokens=[Token(kind='IN', value='in', line=1), Token(kind='IDENT', value='a', line=1), Token(kind='GATE', value='out', line=2), Token(kind='LPAREN', value='(', line=2), Token(kind='IDENT', value='a', line=2), Token(kind='RPAREN', value=')', line=2), Token(kind='EOF', value='', line=3)])
     print(parser.parse())

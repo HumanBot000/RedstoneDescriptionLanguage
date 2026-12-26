@@ -10,7 +10,7 @@ class InputDecl:
 
 @dataclass
 class GateAssign:
-    target: str
+    target: str | None
     gate: str
     inputs: List[str]
     line: int

@@ -1,31 +1,12 @@
-in a0
-in a1
-in b0
-in b1
-in cin
+in a
+in b
+in c
+in d
 
-# Bit 0
-n0 = nand(a0, b0)
-x0 = nand(a0, n0)
-y0 = nand(b0, n0)
-p0 = nand(x0, y0)
+e = nand(a,b)
+f = nand (e,b)
+g = nand(c,e)
+h = nand(g,d)
 
-n1 = nand(p0, cin)
-x1 = nand(p0, n1)
-y1 = nand(cin, n1)
-s0 = nand(x1, y1)
-
-c0 = nand(n0, n1)
-
-# Bit 1
-n2 = nand(a1, b1)
-x2 = nand(a1, n2)
-y2 = nand(b1, n2)
-p1 = nand(x2, y2)
-
-n3 = nand(p1, c0)
-x3 = nand(p1, n3)
-y3 = nand(c0, n3)
-s1 = nand(x3, y3)
-
-cout = nand(n2, n3)
+out(g)
+out(h)

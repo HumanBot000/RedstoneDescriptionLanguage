@@ -1,7 +1,8 @@
 from cells.cell import Cell
 from cells.input_cell import input_cell
 from cells.nand_cell import nand_cell
-from models.component import NAND, Component, Input, PortDirection
+from cells.output_cell import output_cell
+from models.component import NAND, Component, Input, PortDirection, Output
 from models.netlist import Netlist
 
 
@@ -10,8 +11,9 @@ def input_count(component: Component) -> int:
 
 
 CELL_BUILDERS = {
-    Input: lambda _component: input_cell(),
+    Input: lambda component: input_cell(),
     NAND: lambda component: nand_cell(input_count(component)),
+    Output: lambda component: output_cell()
 }
 
 

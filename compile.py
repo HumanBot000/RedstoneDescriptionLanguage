@@ -16,6 +16,7 @@ ATTEMPTS = 12
 def compile_source(source: str):
     tokens = lex(source)
     syntax_tree = Parser(tokens).parse()
+    print(syntax_tree)
     analyze(syntax_tree)
     netlist = build_netlist(syntax_tree)
     component_cells = map_netlist(netlist)
