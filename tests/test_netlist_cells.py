@@ -102,6 +102,11 @@ class NetlistAndCellTests(unittest.TestCase):
             {"IN0", "IN1", "IN2", "OUT"},
             set(cells["or_any"].pins),
         )
+        self.assertEqual(3, cells["or_any"].size[2])
+        self.assertEqual(
+            3,
+            sum(block.startswith("minecraft:repeater") for block in cells["or_any"].blocks.values()),
+        )
         self.assertEqual({"IN0", "OUT"}, set(cells["not_inverse"].pins))
 
     def test_not_requires_exactly_one_input(self):

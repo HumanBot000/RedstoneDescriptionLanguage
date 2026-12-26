@@ -22,7 +22,7 @@ def and_cell(inputs: int) -> Cell:
 
 
 def or_cell(inputs: int) -> Cell:
-    """N-input OR, using two torch inversions per input before merging."""
+    """N-input OR with isolated repeater inputs and a shared dust bus."""
     _check_inputs("OR", inputs)
     bus_width = 2 * inputs - 1
     blocks: dict[Coord, str] = {}
@@ -32,10 +32,8 @@ def or_cell(inputs: int) -> Cell:
         x = 2 * i
         blocks[(x, 0, 0)] = SOLID
         blocks[(x, PIN_Y, 0)] = dust("north", "south")
-        blocks[(x, PIN_Y, 1)] = SOLID
-        blocks[(x, PIN_Y, 2)] = "minecraft:redstone_wall_torch[facing=south]"
-        blocks[(x, PIN_Y, 3)] = SOLID
-        blocks[(x, PIN_Y, 4)] = "minecraft:redstone_wall_torch[facing=south]"
+        blocks[(x, 0, 1)] = SOLID
+        blocks[(x, PIN_Y, 1)] = "minecraft:repeater[facing=south]"
         pins[f"IN{i}"] = (x, PIN_Y, 0)
 
     for x in range(bus_width):
@@ -46,11 +44,11 @@ def or_cell(inputs: int) -> Cell:
             sides.append("west")
         if x < bus_width - 1:
             sides.append("east")
-        blocks[(x, 0, 5)] = SOLID
-        blocks[(x, PIN_Y, 5)] = dust(*sides)
+        blocks[(x, 0, 2)] = SOLID
+        blocks[(x, PIN_Y, 2)] = dust(*sides)
 
     center = inputs - 1
-    pins["OUT"] = (center, PIN_Y, 5)
+    pins["OUT"] = (center, PIN_Y, 2)
     return Cell(
         name=f"or_{inputs}",
         blocks=blocks,
