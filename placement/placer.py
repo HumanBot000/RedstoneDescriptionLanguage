@@ -11,38 +11,60 @@ def place(netlist: Netlist, cells: dict[str, Cell],
           spacing: int = CELL_SPACING,
           channel: int = CHANNEL_LENGTH) -> dict[str, Coord]:
     """Component id -> origin of its cell in world coordinates."""
-    levels = levelize(netlist)
-    rows: list[list[str]] = [[] for _ in range(max(levels.values(), default=-1) + 1)]
-    for cid, level in levels.items():
-        rows[level].append(cid)
+    component_levels = levelize(netlist)
+    rows: list[list[str]] = [
+        []
+        for _ in range(max(component_levels.values(), default=-1) + 1)
+    ]
+    for component_id, level in component_levels.items():
+        rows[level].append(component_id)
 
-    # sink -> drivers
-    drivers: dict[str, list] = {}
+    # Component id -> driver pin references feeding that component.
+    drivers_by_component: dict[str, list] = {}
     for net in netlist.nets.values():
         for sink in net.sinks:
-            drivers.setdefault(sink.component, []).append(net.driver)
+            drivers_by_component.setdefault(sink.component, []).append(net.driver)
 
     origins: dict[str, Coord] = {}
-    z = 0
+    row_z = 0
 
-    def pin_x(pin) -> int:
-        return origins[pin.component][0] + cells[pin.component].pins[pin.port][0] # global cords
+    def pin_world_x(pin) -> int:
+        component_origin = origins[pin.component]
+        pin_origin = cells[pin.component].pins[pin.port]
+        return component_origin[0] + pin_origin[0]
 
-    def ideal_x(cid: str) -> int:
+    def ideal_component_x(component_id: str) -> int:
         """Origin that centres the cell below its drivers."""
-        if cid not in drivers:
+        if component_id not in drivers_by_component:
             return 0
-        xs = [pin_x(pin) for pin in drivers[cid]]
-        width = cells[cid].size[0]
-        return round(sum(xs) / len(xs) - (width - 1) / 2)
+        driver_positions = [
+            pin_world_x(pin)
+            for pin in drivers_by_component[component_id]
+        ]
+        cell_width = cells[component_id].size[0]
+        average_driver_x = sum(driver_positions) / len(driver_positions)
+        return round(average_driver_x - (cell_width - 1) / 2)
 
     for row in rows:
         next_free_x = 0
-        # ordering by ideal position avoids most wire crossings
-        for cid in sorted(row, key=ideal_x):
-            x = max(next_free_x, ideal_x(cid))
-            origins[cid] = (x, 0, z)
-            next_free_x = x + cells[cid].size[0] + spacing
-        z += max(cells[cid].size[2] for cid in row) + channel
+        # Ordering by the ideal position reduces crossings between nearby nets.
+        for component_id in sorted(row, key=ideal_component_x):
+            component_x = max(
+                next_free_x,
+                ideal_component_x(component_id),
+            )
+            origins[component_id] = (component_x, 0, row_z)
+            next_free_x = (
+                component_x
+                + cells[component_id].size[0]
+                + spacing
+            )
+
+        if row:
+            longest_row_cell = max(
+                cells[component_id].size[2]
+                for component_id in row
+            )
+            row_z += longest_row_cell + channel
 
     return origins

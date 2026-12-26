@@ -4,36 +4,52 @@ from models.token import Token
 
 
 def lex(source: str) -> List[Token]:
-    tokens = []
-    i, line = 0, 1
-    while i < len(source):
-        ch = source[i]
-        if ch in ' \t\r':
-            i += 1
-        elif ch == '\n':
-            line += 1
-            i += 1
-        elif ch == '#':  # Skip comments
-            while i < len(source) and source[i] != '\n':
-                i += 1
-        elif ch in '=(),':  # Typeset
-            kinds = {'=': 'EQ', '(': 'LPAREN', ')': 'RPAREN', ',': 'COMMA'}
-            tokens.append(Token(kinds[ch], ch, line))
-            i += 1
-        elif ch.isalpha() or ch == '_':
-            start = i
-            while i < len(source) and (source[i].isalnum() or source[i] == '_'):
-                i += 1
-            word = source[start:i]
-            if word == 'in':
-                tokens.append(Token('IN', word, line))
-            elif word in ['nand']:
-                tokens.append(Token('GATE', word, line))
+    tokens: List[Token] = []
+    position = 0
+    line_number = 1
+    punctuation_kinds = {
+        "=": "EQ",
+        "(": "LPAREN",
+        ")": "RPAREN",
+        ",": "COMMA",
+    }
+
+    while position < len(source):
+        character = source[position]
+
+        if character in " \t\r":
+            position += 1
+        elif character == "\n":
+            line_number += 1
+            position += 1
+        elif character == "#":
+            while position < len(source) and source[position] != "\n":
+                position += 1
+        elif character in punctuation_kinds:
+            token_kind = punctuation_kinds[character]
+            tokens.append(Token(token_kind, character, line_number))
+            position += 1
+        elif character.isalpha() or character == "_":
+            word_start = position
+            while position < len(source):
+                word_character = source[position]
+                if not (word_character.isalnum() or word_character == "_"):
+                    break
+                position += 1
+
+            word = source[word_start:position]
+            if word == "in":
+                tokens.append(Token("IN", word, line_number))
+            elif word == "nand":
+                tokens.append(Token("GATE", word, line_number))
             else:
-                tokens.append(Token('IDENT', word, line))
+                tokens.append(Token("IDENT", word, line_number))
         else:
-            raise SyntaxError(f"Line {line}: Unexpected character '{ch}'")
-    tokens.append(Token('EOF', '', line))
+            raise SyntaxError(
+                f"Line {line_number}: Unexpected character '{character}'"
+            )
+
+    tokens.append(Token("EOF", "", line_number))
     return tokens
 
 if __name__ == '__main__':

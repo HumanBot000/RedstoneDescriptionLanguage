@@ -21,10 +21,28 @@ class Grid:
 
         for name, net in netlist.nets.items():
             for pin in [net.driver, *net.sinks]:
-                port = next(p for p in netlist.components[pin.component].ports if p.id == pin.port)
-                step = 1 if port.direction == PortDirection.OUTPUT else -1  # south / north
-                x, y, z = (o + p for o, p in zip(origins[pin.component], cells[pin.component].pins[pin.port]))
-                self.access[(x, y, z + step)] = name
+                component = netlist.components[pin.component]
+                pin_port = next(
+                    port
+                    for port in component.ports
+                    if port.id == pin.port
+                )
+                access_step = (
+                    1
+                    if pin_port.direction == PortDirection.OUTPUT
+                    else -1
+                )
+                component_origin = origins[pin.component]
+                pin_local_position = cells[pin.component].pins[pin.port]
+                access_x = component_origin[0] + pin_local_position[0]
+                access_y = component_origin[1] + pin_local_position[1]
+                access_z = component_origin[2] + pin_local_position[2]
+                access_position = (
+                    access_x,
+                    access_y,
+                    access_z + access_step,
+                )
+                self.access[access_position] = name
         self.wires.update(self.access)  # keeps other nets away from foreign pins
 
         xs, _, zs = zip(*self.blocked)

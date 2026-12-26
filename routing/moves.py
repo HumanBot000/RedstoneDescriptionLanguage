@@ -28,11 +28,15 @@ class Node:
 
 def touches_any(pos: Coord, occupied: set, allowed: Optional[Coord]) -> bool:
     """Is there dust or a repeater (other than `allowed`) next to pos?"""
-    x, y, z = pos
-    for dx, dz in ((0, 0), *SIDES):
-        for dy in (-1, 0, 1):
-            other = (x + dx, y + dy, z + dz)
-            if other in occupied and other != allowed:
+    position_x, position_y, position_z = pos
+    for horizontal_x, horizontal_z in ((0, 0), *SIDES):
+        for vertical_offset in (-1, 0, 1):
+            nearby_position = (
+                position_x + horizontal_x,
+                position_y + vertical_offset,
+                position_z + horizontal_z,
+            )
+            if nearby_position in occupied and nearby_position != allowed:
                 return True
     return False
 

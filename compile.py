@@ -14,19 +14,30 @@ ATTEMPTS = 12
 
 
 def compile_source(source: str):
-    nodes = Parser(lex(source)).parse()
-    analyze(nodes)
-    netlist = build_netlist(nodes)
-    cells = map_netlist(netlist)
+    tokens = lex(source)
+    syntax_tree = Parser(tokens).parse()
+    analyze(syntax_tree)
+    netlist = build_netlist(syntax_tree)
+    component_cells = map_netlist(netlist)
 
     for attempt in range(ATTEMPTS):
-        spacing, channel = 2 + attempt, 6 + 2 * attempt
-        origins = place(netlist, cells, spacing=spacing, channel=channel)
+        component_spacing = 2 + attempt
+        routing_channel = 6 + 2 * attempt
+        origins = place(
+            netlist,
+            component_cells,
+            spacing=component_spacing,
+            channel=routing_channel,
+        )
         try:
-            routes = route(netlist, cells, origins, Grid(netlist, cells, origins))
-            return netlist, cells, origins, routes
+            grid = Grid(netlist, component_cells, origins)
+            routes = route(netlist, component_cells, origins, grid)
+            return netlist, component_cells, origins, routes
         except RoutingError as error:
-            print(f"spacing={spacing}, channel={channel}: {error}")
+            print(
+                f"spacing={component_spacing}, "
+                f"channel={routing_channel}: {error}"
+            )
     raise RoutingError(f"Not routable after {ATTEMPTS} attempts")
 
 

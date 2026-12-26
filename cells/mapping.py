@@ -10,7 +10,7 @@ def input_count(component: Component) -> int:
 
 
 CELL_BUILDERS = {
-    Input: lambda component: input_cell(),
+    Input: lambda _component: input_cell(),
     NAND: lambda component: nand_cell(input_count(component)),
 }
 
