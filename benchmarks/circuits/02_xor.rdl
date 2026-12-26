@@ -1,0 +1,7 @@
+in a
+in b
+m = nand(a,b)
+p = nand(a,m)
+q = nand(b,m)
+x = nand(p,q)
+out(x)

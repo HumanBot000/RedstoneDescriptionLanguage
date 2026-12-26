@@ -1,0 +1,9 @@
+in a
+in b
+m = nand(a,b)
+p = nand(a,m)
+q = nand(b,m)
+sum = nand(p,q)
+carry = nand(m)
+out(sum)
+out(carry)
