@@ -4,20 +4,23 @@ from models.node import ASTNode, GateAssign, InputDecl
 
 
 def analyze(nodes: List[ASTNode]):
-    defined = set()
+    defined_identifiers = set()
     for node in nodes:
         if isinstance(node, InputDecl):
-            if node.name in defined:
+            if node.name in defined_identifiers:
                 raise SyntaxError(f"Line {node.line}: Identifier {node.name} already defined earlier")
-            defined.add(node.name)
+            defined_identifiers.add(node.name)
             continue
         if isinstance(node, GateAssign):
-            if node.target in defined:
+            if node.target in defined_identifiers:
                 raise SyntaxError(f"Line {node.line}: Identifier {node.target} already defined earlier")
-            for input in node.inputs:
-                if input not in defined:
-                    raise SyntaxError(f"Line {node.line}: Identifier {input} is not defined at this time")
-            defined.add(node.target)
+            for input_identifier in node.inputs:
+                if input_identifier not in defined_identifiers:
+                    raise SyntaxError(
+                        f"Line {node.line}: Identifier {input_identifier} "
+                        "is not defined at this time"
+                    )
+            defined_identifiers.add(node.target)
             continue
 
 

@@ -7,17 +7,20 @@ from models.token import Token
 class Parser:
     def __init__(self, tokens: List[Token]):
         self.tokens = tokens
-        self.pos = 0
+        self.position = 0
 
     def peek(self) -> Token:
-        return self.tokens[self.pos]
+        return self.tokens[self.position]
 
     def eat(self, expected_kind: str) -> Token:
-        tok = self.peek()
-        if tok.kind != expected_kind:
-            raise SyntaxError(f"Line {tok.line}: Expected {expected_kind}, got {tok.kind} ('{tok.value}')")
-        self.pos += 1
-        return tok
+        token = self.peek()
+        if token.kind != expected_kind:
+            raise SyntaxError(
+                f"Line {token.line}: Expected {expected_kind}, "
+                f"got {token.kind} ('{token.value}')"
+            )
+        self.position += 1
+        return token
 
     def parse(self) -> List[ASTNode]:
         nodes = []

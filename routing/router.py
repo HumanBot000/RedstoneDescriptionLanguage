@@ -26,32 +26,57 @@ def find_path(net: str, tree: dict[Coord, Node], target: Coord, grid: Grid,
 
     Running into other nets is allowed but expensive.
     """
-    order = count()  # tie breaker for the heap
-    queue = [(distance(n.pos, target), next(order), 0.0, n) for n in tree.values()]
-    heapq.heapify(queue)
-    seen: dict[Coord, list[tuple[float, int]]] = {}
+    insertion_order = count()
+    pending_nodes = [
+        (distance(node.pos, target), next(insertion_order), 0.0, node)
+        for node in tree.values()
+    ]
+    heapq.heapify(pending_nodes)
+    visited_states: dict[Coord, list[tuple[float, int]]] = {}
 
-    while queue:
-        _, _, cost, node = heapq.heappop(queue)
+    while pending_nodes:
+        _, _, cost, node = heapq.heappop(pending_nodes)
         # the pin behind the target takes one more step of signal
         if node.pos == target and node.strength > 1:
             return node
         # skip if we were here before, at least as cheap and as strong
-        entries = seen.setdefault(node.pos, [])
-        if any(c <= cost and s >= node.strength for c, s in entries):
+        previous_visits = visited_states.setdefault(node.pos, [])
+        if any(
+            previous_cost <= cost
+            and previous_strength >= node.strength
+            for previous_cost, previous_strength in previous_visits
+        ):
             continue
-        entries.append((cost, node.strength))
+        previous_visits.append((cost, node.strength))
 
-        for nxt, step_cost in neighbors(node, net, grid, tree):
-            total = cost + step_cost + penalty * len(nxt.victims) + history[nxt.pos]
-            heapq.heappush(queue, (total + distance(nxt.pos, target), next(order), total, nxt))
+        for next_node, step_cost in neighbors(node, net, grid, tree):
+            total_cost = (
+                cost
+                + step_cost
+                + penalty * len(next_node.victims)
+                + history[next_node.pos]
+            )
+            estimated_total = total_cost + distance(next_node.pos, target)
+            heapq.heappush(
+                pending_nodes,
+                (
+                    estimated_total,
+                    next(insertion_order),
+                    total_cost,
+                    next_node,
+                ),
+            )
 
     raise RoutingError(f"Net '{net}': no path to {target}")
 
 
 def pin_access(pin: PinRef, cells: dict[str, Cell], origins: dict[str, Coord], step: int) -> Coord:
-    x, y, z = (o + p for o, p in zip(origins[pin.component], cells[pin.component].pins[pin.port]))
-    return (x, y, z + step)
+    component_origin = origins[pin.component]
+    pin_position = cells[pin.component].pins[pin.port]
+    pin_x = component_origin[0] + pin_position[0]
+    pin_y = component_origin[1] + pin_position[1]
+    pin_z = component_origin[2] + pin_position[2]
+    return (pin_x, pin_y, pin_z + step)
 
 
 def route_net(net: Net, cells, origins, grid: Grid, penalty: float,
@@ -60,8 +85,13 @@ def route_net(net: Net, cells, origins, grid: Grid, penalty: float,
     tree = {start: Node(start, cells[net.driver.component].output_strength - 1)}
 
     targets = [pin_access(sink, cells, origins, -1) for sink in net.sinks]
-    for target in sorted(targets, key=lambda t: distance(start, t)):
-        for node in find_path(net.name, tree, target, grid, penalty, history).chain():
+    targets_sorted_by_distance = sorted(
+        targets,
+        key=lambda target: distance(start, target),
+    )
+    for target in targets_sorted_by_distance:
+        path = find_path(net.name, tree, target, grid, penalty, history)
+        for node in path.chain():
             if node.pos in tree:
                 break
             tree[node.pos] = node

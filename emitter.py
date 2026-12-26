@@ -9,66 +9,131 @@ OPPOSITE = {"north": "south", "south": "north", "west": "east", "east": "west"}
 WIRE = "minecraft:redstone_wire"
 
 
-def direction(a: Coord, b: Coord) -> str:
-    """Compass direction from a to the neighbouring column b."""
-    return DIRECTIONS[(b[0] - a[0], b[2] - a[2])]
+def direction(start: Coord, end: Coord) -> str:
+    """Compass direction from start to the neighbouring column end."""
+    horizontal_offset = (
+        end[0] - start[0],
+        end[2] - start[2],
+    )
+    return DIRECTIONS[horizontal_offset]
 
 
 def parse_block(text: str) -> tuple[str, dict[str, str]]:
-    block_id, _, states = text.rstrip("]").partition("[")
-    return block_id, dict(pair.split("=") for pair in states.split(",") if pair)
+    block_id, separator, state_text = text.rstrip("]").partition("[")
+    if not separator:
+        return block_id, {}
+
+    block_states = {}
+    for state_assignment in state_text.split(","):
+        if state_assignment:
+            state_name, state_value = state_assignment.split("=")
+            block_states[state_name] = state_value
+    return block_id, block_states
 
 
 def build_blocks(netlist, cells: dict[str, Cell], origins: dict[str, Coord],
                  routes: dict[str, list[Node]]) -> dict[Coord, str]:
     blocks: dict[Coord, str] = {}
-    dust: dict[Coord, dict[str, str]] = {}  # position -> side -> "side" | "up"
+    dust_connections: dict[Coord, dict[str, str]] = {}
 
-    def world(cid: str, local: Coord) -> Coord:
-        return tuple(o + p for o, p in zip(origins[cid], local))
+    def world_position(component_id: str, local_position: Coord) -> Coord:
+        component_origin = origins[component_id]
+        return (
+            component_origin[0] + local_position[0],
+            component_origin[1] + local_position[1],
+            component_origin[2] + local_position[2],
+        )
 
-    for cid, cell in cells.items():
-        for local, text in cell.blocks.items():
-            block_id, states = parse_block(text)
+    for component_id, cell in cells.items():
+        for local_position, block_text in cell.blocks.items():
+            block_id, states = parse_block(block_text)
             if block_id == WIRE:
-                dust[world(cid, local)] = states
+                dust_connections[
+                    world_position(component_id, local_position)
+                ] = states
             else:
-                blocks[world(cid, local)] = text
+                blocks[
+                    world_position(component_id, local_position)
+                ] = block_text
 
-    def connect(a: Coord, b: Coord) -> None:
+    def connect_dust(first: Coord, second: Coord) -> None:
         """Connect two neighbouring pieces of dust (or dust and repeater)."""
-        for here, there in ((a, b), (b, a)):
-            if here in dust:
-                dust[here][direction(here, there)] = "up" if there[1] > here[1] else "side"
+        for from_position, to_position in (
+            (first, second),
+            (second, first),
+        ):
+            if from_position in dust_connections:
+                connection_direction = direction(
+                    from_position,
+                    to_position,
+                )
+                connection_state = (
+                    "up"
+                    if to_position[1] > from_position[1]
+                    else "side"
+                )
+                dust_connections[from_position][
+                    connection_direction
+                ] = connection_state
 
-    for name, nodes in routes.items():
+    for net_name, nodes in routes.items():
         for node in nodes:
-            dust.setdefault(node.pos, {})
-            blocks[(node.pos[0], node.pos[1] - 1, node.pos[2])] = SOLID
+            dust_connections.setdefault(node.pos, {})
+            support_position = (
+                node.pos[0],
+                node.pos[1] - 1,
+                node.pos[2],
+            )
+            blocks[support_position] = SOLID
 
         for node in nodes:
             if node.repeater:
-                x, y, z = node.repeater
-                facing = direction(node.pos, node.repeater)  # points to the input side
-                blocks[(x, y, z)] = f"minecraft:repeater[facing={facing},delay=1]"
-                blocks[(x, y - 1, z)] = SOLID
-                connect(node.parent.pos, node.repeater)
-                connect(node.repeater, node.pos)
+                repeater_x, repeater_y, repeater_z = node.repeater
+                repeater_facing = direction(
+                    node.pos,
+                    node.repeater,
+                )
+                blocks[
+                    (repeater_x, repeater_y, repeater_z)
+                ] = (
+                    "minecraft:repeater"
+                    f"[facing={repeater_facing},delay=1]"
+                )
+                blocks[
+                    (repeater_x, repeater_y - 1, repeater_z)
+                ] = SOLID
+                connect_dust(node.parent.pos, node.repeater)
+                connect_dust(node.repeater, node.pos)
             elif node.parent:
-                connect(node.parent.pos, node.pos)
+                connect_dust(node.parent.pos, node.pos)
 
         # hook the wire up to the pins: outputs lie north of it, inputs south
-        net = netlist.nets[name]
-        for pin, step in [(net.driver, 1), *((sink, -1) for sink in net.sinks)]:
-            x, y, z = world(pin.component, cells[pin.component].pins[pin.port])
-            connect((x, y, z), (x, y, z + step))
+        net = netlist.nets[net_name]
+        pin_connections = [
+            (net.driver, 1),
+            *((sink, -1) for sink in net.sinks),
+        ]
+        for pin, z_step in pin_connections:
+            pin_x, pin_y, pin_z = world_position(
+                pin.component,
+                cells[pin.component].pins[pin.port],
+            )
+            connect_dust(
+                (pin_x, pin_y, pin_z),
+                (pin_x, pin_y, pin_z + z_step),
+            )
 
-    for pos, sides in dust.items():
+    for position, sides in dust_connections.items():
         # in game, dust with a single connection always runs straight through
         if len(sides) == 1:
-            sides.setdefault(OPPOSITE[next(iter(sides))], "side")
-        states = ",".join(f"{side}={sides.get(side, 'none')}" for side in OPPOSITE)
-        blocks[pos] = f"{WIRE}[{states}]"
+            only_connection = next(iter(sides))
+            opposite_connection = OPPOSITE[only_connection]
+            sides.setdefault(opposite_connection, "side")
+        state_text = ",".join(
+            f"{side}={sides.get(side, 'none')}"
+            for side in OPPOSITE
+        )
+        blocks[position] = f"{WIRE}[{state_text}]"
     return blocks
 
 
