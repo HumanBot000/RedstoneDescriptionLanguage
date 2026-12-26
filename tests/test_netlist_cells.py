@@ -1,8 +1,18 @@
 import unittest
 
+from analyzer import analyze
 from cells.mapping import map_netlist, map_to_cell
 from cells.nand_cell import nand_cell
-from models.component import Component, Input, NAND, Output
+from models.component import (
+    AND,
+    OR,
+    Component,
+    Input,
+    NAND,
+    NOT,
+    Output,
+    VariableInputGate,
+)
 from models.node import GateAssign, InputDecl
 from models.netlist import PinRef
 from netlist_builder import build_netlist
@@ -51,6 +61,65 @@ class NetlistAndCellTests(unittest.TestCase):
             with self.subTest(count=count):
                 with self.assertRaises(ValueError):
                     nand_cell(count)
+
+    def test_builds_variable_size_logic_gates_and_unary_not(self):
+        netlist = build_netlist([
+            InputDecl("a", 1),
+            InputDecl("b", 2),
+            InputDecl("c", 3),
+            GateAssign("all", "and", ["a", "b", "c"], 4),
+            GateAssign("any", "or", ["a", "b", "c"], 5),
+            GateAssign("parity", "xor", ["a", "b", "c"], 6),
+            GateAssign("inverse", "not", ["all"], 7),
+        ])
+
+        self.assertIsInstance(netlist.components["and_all"], AND)
+        self.assertIsInstance(netlist.components["and_all"], VariableInputGate)
+        self.assertNotIsInstance(netlist.components["and_all"], NAND)
+        self.assertIsInstance(netlist.components["or_any"], OR)
+        self.assertIsInstance(netlist.components["or_any"], VariableInputGate)
+        self.assertNotIsInstance(netlist.components["or_any"], NAND)
+        self.assertIsInstance(netlist.components["not_inverse"], NOT)
+        self.assertEqual(3, sum(
+            port.id.startswith("IN")
+            for port in netlist.components["and_all"].ports
+        ))
+        self.assertEqual(8, sum(
+            type(component) is NAND
+            for component in netlist.components.values()
+        ))
+        self.assertEqual(
+            "OUT",
+            netlist.nets["parity"].driver.port,
+        )
+
+        cells = map_netlist(netlist)
+        self.assertEqual(
+            {"IN0", "IN1", "IN2", "OUT"},
+            set(cells["and_all"].pins),
+        )
+        self.assertEqual(
+            {"IN0", "IN1", "IN2", "OUT"},
+            set(cells["or_any"].pins),
+        )
+        self.assertEqual({"IN0", "OUT"}, set(cells["not_inverse"].pins))
+
+    def test_not_requires_exactly_one_input(self):
+        with self.assertRaisesRegex(SyntaxError, "NOT gate requires exactly one input"):
+            analyze([
+                InputDecl("a", 1),
+                InputDecl("b", 2),
+                GateAssign("c", "not", ["a", "b"], 3),
+            ])
+
+    def test_single_input_xor_is_a_wire_alias(self):
+        netlist = build_netlist([
+            InputDecl("a", 1),
+            GateAssign("same", "xor", ["a"], 2),
+        ])
+
+        self.assertEqual(netlist.nets["a"].driver, netlist.nets["same"].driver)
+        self.assertEqual({"input_a"}, set(netlist.components))
 
     def test_map_to_cell_rejects_unknown_component_type(self):
         class Unknown(Component):

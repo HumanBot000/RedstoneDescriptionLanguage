@@ -22,6 +22,17 @@ class ParserAnalyzerTests(unittest.TestCase):
             nodes,
         )
 
+    def test_parses_supported_logic_gate_names(self):
+        nodes = self.parse(
+            "in a\nin b\nx = and(a,b)\ny = or(a,b)\n"
+            "z = xor(a,b)\nn = not(a)"
+        )
+
+        self.assertEqual(
+            ["and", "or", "xor", "not"],
+            [node.gate for node in nodes[2:]],
+        )
+
     def test_accepts_input_names_after_keyword_case(self):
         nodes = self.parse("in inside\ninside = nand(inside)")
 

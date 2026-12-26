@@ -40,7 +40,7 @@ def lex(source: str) -> List[Token]:
             word = source[word_start:position]
             if word == "in":
                 tokens.append(Token("IN", word, line_number))
-            elif word in ("nand","out"):
+            elif word in ("nand", "and", "or", "xor", "not", "out"):
                 tokens.append(Token("GATE", word, line_number))
             else:
                 tokens.append(Token("IDENT", word, line_number))

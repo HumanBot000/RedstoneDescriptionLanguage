@@ -27,6 +27,11 @@ def analyze(nodes: List[ASTNode]):
 
                 continue
 
+            if node.gate == "not" and len(node.inputs) != 1:
+                raise SyntaxError(
+                    f"Line {node.line}: NOT gate requires exactly one input"
+                )
+
             if node.target in defined_identifiers:
                 raise SyntaxError(
                     f"Line {node.line}: Identifier {node.target} already defined earlier"
