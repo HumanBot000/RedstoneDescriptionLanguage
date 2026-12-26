@@ -9,8 +9,11 @@ CHANNEL_LENGTH = 4  # empty rows between levels, reserved for routing
 
 def place(netlist: Netlist, cells: dict[str, Cell],
           spacing: int = CELL_SPACING,
-          channel: int = CHANNEL_LENGTH) -> dict[str, Coord]:
-    """Component id -> origin of its cell in world coordinates."""
+          channels: list[int] | None = None) -> dict[str, Coord]:
+    """Component id -> origin of its cell in world coordinates.
+
+    channels[i] is the number of empty rows between level i and level i + 1.
+    """
     component_levels = levelize(netlist)
     rows: list[list[str]] = [
         []
@@ -24,6 +27,9 @@ def place(netlist: Netlist, cells: dict[str, Cell],
     for net in netlist.nets.values():
         for sink in net.sinks:
             drivers_by_component.setdefault(sink.component, []).append(net.driver)
+
+    if channels is None:
+        channels = [CHANNEL_LENGTH] * max(len(rows) - 1, 0)
 
     origins: dict[str, Coord] = {}
     row_z = 0
@@ -45,7 +51,7 @@ def place(netlist: Netlist, cells: dict[str, Cell],
         average_driver_x = sum(driver_positions) / len(driver_positions)
         return round(average_driver_x - (cell_width - 1) / 2)
 
-    for row in rows:
+    for level, row in enumerate(rows):
         next_free_x = 0
         # Ordering by the ideal position reduces crossings between nearby nets.
         for component_id in sorted(row, key=ideal_component_x):
@@ -65,6 +71,7 @@ def place(netlist: Netlist, cells: dict[str, Cell],
                 cells[component_id].size[2]
                 for component_id in row
             )
-            row_z += longest_row_cell + channel
+            gap = channels[level] if level < len(channels) else 0
+            row_z += longest_row_cell + gap
 
     return origins

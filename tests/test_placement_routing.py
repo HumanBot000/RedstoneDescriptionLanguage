@@ -51,7 +51,7 @@ class PlacementRoutingTests(unittest.TestCase):
     def test_routes_every_multifanned_net(self):
         netlist = self.sample_netlist()
         cells = map_netlist(netlist)
-        origins = place(netlist, cells, spacing=3, channel=8)
+        origins = place(netlist, cells, spacing=3, channels=[8, 8, 8])
         grid = Grid(netlist, cells, origins)
 
         routes = route(netlist, cells, origins, grid)

@@ -1,6 +1,24 @@
-in a1
-in a2
-in a3
-x = or(a1,a2,a3)
-y = nand(a1,a2,x)
-out(y)
+in a
+in b
+in cin
+
+# XOR(a,b)
+p = or(a,b)
+q = nand(a,b)
+r = nand(p,q)
+x = nand(r)
+
+# XOR(x,cin) -> Sum
+s = or(x,cin)
+t = nand(x,cin)
+u = nand(s,t)
+sum = nand(u)
+
+# Carry = (a AND b) OR (x AND cin)
+c1 = nand(q)
+xx = nand(x,cin)
+c2 = nand(xx)
+carry = or(c1,c2)
+
+out(sum)
+out(carry)
