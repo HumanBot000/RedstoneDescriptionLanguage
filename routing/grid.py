@@ -1,4 +1,5 @@
 """Which positions may carry the dust of which net."""
+import sys
 from typing import Optional
 
 from cells.cell import Cell, Coord
@@ -15,7 +16,7 @@ class Grid:
         self.access: dict[Coord, str] = {}   # position in front of a pin -> net name
         self.wires: dict[Coord, str] = {}    # dust and repeaters -> net name
         self.air: dict[Coord, set[str]] = {}  # must stay empty -> nets relying on it
-
+        self.cache: dict[Coord, dict[str, Optional[set[str]]]] = {}
         for cid, cell in cells.items():
             self._block_cell(cell, origins[cid])
 
@@ -63,10 +64,17 @@ class Grid:
         return self.min_x <= x <= self.max_x and 1 <= y <= MAX_Y and self.min_z <= z <= self.max_z
 
     def conflicts(self, pos: Coord, net: str) -> Optional[set[str]]:
+        per_net = self.cache.setdefault(pos, {})
+        if net not in per_net:
+            per_net[net] = self._conflicts(pos, net)
+        return per_net[net]
+
+    def _conflicts(self, pos: Coord, net: str) -> Optional[set[str]]:
         """Nets that have to be ripped up so `net` can put dust at pos.
 
         An empty set means the position is free, None means it is never allowed.
         """
+        #print(sys.getsizeof(self.cache)/ 1000000) # MB
         if not self.in_bounds(pos):
             return None
         if pos in self.blocked and self.access.get(pos) != net:
@@ -74,12 +82,21 @@ class Grid:
 
         x, y, z = pos
         victims = self.air.get(pos, set()) | self.air.get((x, y - 1, z), set())
-        # another net's dust must not touch: same or neighbouring column, one level up or down
+        # another net's dust must not touch: same or neighboring column, one level up or down
         for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
             for dy in (-1, 0, 1):
                 if not self._claim((x + dx, y + dy, z + dz), net, victims):
                     return None
         return victims - {net}
+
+    def _invalidate_cache(self, wires: list[Coord], air: list[Coord]) -> None:
+        for x, y, z in wires:
+            for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                for dy in (-1, 0, 1):
+                    self.cache.pop((x + dx, y + dy, z + dz), None)
+        for x, y, z in air:
+            self.cache.pop((x, y, z), None)
+            self.cache.pop((x, y + 1, z), None)
 
     def air_conflicts(self, air: Coord, net: str) -> Optional[set[str]]:
         """Like conflicts(), for a position that has to stay empty."""
@@ -104,9 +121,14 @@ class Grid:
             self.wires[pos] = net
         for pos in air:
             self.air.setdefault(pos, set()).add(net)
+        self._invalidate_cache(positions, air)
 
     def rip_up(self, net: str) -> None:
         """Remove a routed net; its pin positions stay reserved."""
-        self.wires = {p: n for p, n in self.wires.items() if n != net or p in self.access}
-        for owners in self.air.values():
-            owners.discard(net)
+        removed = [p for p, n in self.wires.items() if n == net and p not in self.access]
+        freed_air = [p for p, owners in self.air.items() if net in owners]
+        for pos in removed:
+            del self.wires[pos]
+        for pos in freed_air:
+            self.air[pos].discard(net)
+        self._invalidate_cache(removed, freed_air)

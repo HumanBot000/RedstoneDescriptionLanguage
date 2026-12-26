@@ -2,19 +2,16 @@ in a
 in b
 in cin
 
-# XOR(a,b)
 p = or(a,b)
 q = nand(a,b)
 r = nand(p,q)
 x = nand(r)
 
-# XOR(x,cin) -> Sum
 s = or(x,cin)
 t = nand(x,cin)
 u = nand(s,t)
 sum = nand(u)
 
-# Carry = (a AND b) OR (x AND cin)
 c1 = nand(q)
 xx = nand(x,cin)
 c2 = nand(xx)
