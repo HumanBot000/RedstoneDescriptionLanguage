@@ -1,21 +1,40 @@
-in a
-in b
+
+in a0
+in a1
+in b0
+in b1
 in cin
 
-p = or(a,b)
-q = nand(a,b)
-r = nand(p,q)
-x = nand(r)
+p0 = or(a0,b0)
+q0 = nand(a0,b0)
+r0 = nand(p0,q0)
+x0 = nand(r0)
 
-s = or(x,cin)
-t = nand(x,cin)
-u = nand(s,t)
-sum = nand(u)
+s0 = or(x0,cin)
+t0 = nand(x0,cin)
+u0 = nand(s0,t0)
+sum0 = nand(u0)
 
-c1 = nand(q)
-xx = nand(x,cin)
-c2 = nand(xx)
-carry = or(c1,c2)
+c10 = nand(q0)
+xx0 = nand(x0,cin)
+c20 = nand(xx0)
+carry0 = or(c10,c20)
 
-out(sum)
-out(carry)
+p1 = or(a1,b1)
+q1 = nand(a1,b1)
+r1 = nand(p1,q1)
+x1 = nand(r1)
+
+s1 = or(x1,carry0)
+t1 = nand(x1,carry0)
+u1 = nand(s1,t1)
+sum1 = nand(u1)
+
+c11 = nand(q1)
+xx1 = nand(x1,carry0)
+c21 = nand(xx1)
+carry1 = or(c11,c21)
+
+out(sum0)
+out(sum1)
+out(carry1)
