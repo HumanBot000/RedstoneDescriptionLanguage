@@ -11,14 +11,17 @@ from placement.placer import place
 from routing.grid import Grid
 from routing.router import RoutingError, route
 from placement import placer
+import time
 ATTEMPTS = 10
 MIN_CHANNEL = 2
+# A size that does not fit makes nets rip each other up until the router gives up, so trial layouts give up much earlier than the initial one.
+TRIAL_ATTEMPTS_PER_NET = 5
 
 
-def try_layout(netlist, cells, spacing: int, channels: list[int]):
+def try_layout(netlist, cells, spacing: int, channels: list[int], **router_options):
     origins = place(netlist, cells, spacing=spacing, channels=channels)
     grid = Grid(netlist, cells, origins)
-    return origins, route(netlist, cells, origins, grid)
+    return origins, route(netlist, cells, origins, grid, **router_options)
 
 
 def find_initial_layout(netlist, cells, gap_count: int):
@@ -37,9 +40,10 @@ def shrink_channels(netlist, cells, spacing: int, channels: list[int], layout):
     for gap, current in enumerate(channels):
         for size in range(MIN_CHANNEL, current):
             candidate = [*channels[:gap], size, *channels[gap + 1:]]
-            #print(f"Trying channels={candidate}", flush=True)
+            print(f"Trying channels={candidate}", flush=True)
             try:
-                layout = try_layout(netlist, cells, spacing, candidate)
+                layout = try_layout(netlist, cells, spacing, candidate,
+                                    attempts_per_net=TRIAL_ATTEMPTS_PER_NET)
             except RoutingError:
                 continue
             channels = candidate
@@ -64,9 +68,10 @@ def compile_source(source: str):
 
 
 if __name__ == "__main__":
+    start = time.time()
     source = Path("example.rdl")
     netlist, cells, origins, routes = compile_source(source.read_text())
 
     output = source.with_suffix(".litematic").name
     export_litematic(build_blocks(netlist, cells, origins, routes), output, name=source.stem)
-    print(f"Saved {output}")
+    print(f"Saved {output} after {time.time()-start} seconds")

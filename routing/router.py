@@ -99,14 +99,15 @@ def route_net(net: Net, cells, origins, grid: Grid, penalty: float,
 
 
 def route(netlist: Netlist, cells: dict[str, Cell], origins: dict[str, Coord],
-          grid: Grid) -> dict[str, list[Node]]:
+          grid: Grid,
+          attempts_per_net: int = ATTEMPTS_PER_NET) -> dict[str, list[Node]]:
     """Net name -> all dust nodes of its wire.
 
     Rip-up and reroute: a net may run over others, which are then removed and
     routed again. Contested positions get more expensive every time.
     """
     pending = deque(name for name, net in netlist.nets.items() if net.sinks)
-    limit = ATTEMPTS_PER_NET * len(pending)
+    limit = attempts_per_net * len(pending)
     routes: dict[str, list[Node]] = {}
     history: Counter = Counter()
 
