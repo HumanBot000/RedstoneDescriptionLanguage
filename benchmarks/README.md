@@ -16,3 +16,9 @@ Run from the repository root. Needs the project's dependencies.
 Timings are only comparable on the same machine, so compare commits in one call.
 Do not edit existing circuits, add new ones instead. Commits without a needed
 feature (e.g. `or`) show FAILED for that circuit.
+
+    $h = git rev-parse --short HEAD
+    python benchmarks/run.py $h --seeds 0 --timeout 3600 --json "results/$h.json"
+
+
+

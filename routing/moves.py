@@ -9,6 +9,9 @@ SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
 DUST_COST, CLIMB_COST, REPEATER_COST = 1.0, 1.5, 3.0
 
 
+NEAR = tuple((dx, dy, dz) for dx, dz in ((0, 0), *SIDES) for dy in (-1, 0, 1))
+
+
 @dataclass(frozen=True, eq=False)
 class Node:
     """One dust position. `repeater` is set if a repeater feeds this dust."""
@@ -28,16 +31,11 @@ class Node:
 
 def touches_any(pos: Coord, occupied: set, allowed: Optional[Coord]) -> bool:
     """Is there dust or a repeater (other than `allowed`) next to pos?"""
-    position_x, position_y, position_z = pos
-    for horizontal_x, horizontal_z in ((0, 0), *SIDES):
-        for vertical_offset in (-1, 0, 1):
-            nearby_position = (
-                position_x + horizontal_x,
-                position_y + vertical_offset,
-                position_z + horizontal_z,
-            )
-            if nearby_position in occupied and nearby_position != allowed:
-                return True
+    x, y, z = pos
+    for dx, dy, dz in NEAR:
+        near = (x + dx, y + dy, z + dz)
+        if near in occupied and near != allowed:
+            return True
     return False
 
 
@@ -75,9 +73,9 @@ def neighbors(node: Node, net: str, grid: Grid, occupied: set,
                     air = (x, y + 1, z)            # above the lower (old) dust
                 elif dy == -1:
                     air = (x + dx, y, z + dz)      # above the lower (new) dust
-                if not fits_path(node.pos, [pos], air, occupied, airs):
-                    continue
                 victims = grid.conflicts(pos, net)
+                if victims is None or not fits_path(node.pos, [pos], air, occupied, airs):
+                    continue
                 air_victims = grid.air_conflicts(air, net) if air else set()
                 if victims is None or air_victims is None:
                     continue
