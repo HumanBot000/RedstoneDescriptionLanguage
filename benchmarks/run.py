@@ -132,12 +132,15 @@ def main() -> None:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("refs", nargs="*", default=["worktree"])
     parser.add_argument("--only", default="", help="only circuits containing this text")
+    parser.add_argument("--limit", type=int, help="run only the first N matching circuits")
     parser.add_argument("--seeds", default="0,1,2", help="PYTHONHASHSEED values")
     parser.add_argument("--timeout", type=float, default=900, help="seconds per run")
     parser.add_argument("--json", type=Path, help="also save the results to this file")
     args = parser.parse_args()
 
     circuits = [c for c in sorted((HERE / "circuits").glob("*.rdl")) if args.only in c.stem]
+    if args.limit is not None:
+        circuits = circuits[:args.limit]
     seeds = [int(seed) for seed in args.seeds.split(",")]
     results: dict = {}
     for ref in args.refs:
