@@ -1,0 +1,86 @@
+name: Benchmarks
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install benchmark dependency
+        run: python -m pip install litemapy==0.11.0b0
+      - name: Run first four benchmarks
+        run: >-
+          python -m benchmarks.run "$GITHUB_SHA"
+          --limit 4 --seeds 0 --timeout 3600
+          --json "$RUNNER_TEMP/benchmark-results.json"
+      - name: Add commit metadata
+        run: |
+          python - "$RUNNER_TEMP/benchmark-results.json" "$RUNNER_TEMP/$GITHUB_SHA.json" "$GITHUB_SHA" <<'PY'
+          import json
+          import platform
+          import sys
+          from pathlib import Path
+
+          source = Path(sys.argv[1])
+          destination = Path(sys.argv[2])
+          commit_hash = sys.argv[3]
+          cpu_model = platform.processor()
+          if Path("/proc/cpuinfo").exists():
+              for line in Path("/proc/cpuinfo").read_text().splitlines():
+                  if line.startswith("model name"):
+                      cpu_model = line.split(":", 1)[1].strip()
+                      break
+
+          output = {
+              "commit_hash": commit_hash,
+              "runner": {
+                  "os": platform.platform(),
+                  "architecture": platform.machine(),
+                  "cpu_model": cpu_model,
+                  "python": platform.python_version(),
+              },
+              "benchmarks": json.loads(source.read_text()),
+          }
+          destination.write_text(json.dumps(output, indent=2) + "\n")
+          PY
+      - name: Store results on benchmark-results branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            if git ls-remote --exit-code --heads origin benchmark-results >/dev/null; then
+              git fetch origin benchmark-results
+              git switch --force-create benchmark-results origin/benchmark-results
+            else
+              git switch --orphan "benchmark-results-$attempt"
+              git rm -rf --ignore-unmatch .
+            fi
+
+            mkdir -p results
+            cp "$RUNNER_TEMP/$GITHUB_SHA.json" "results/$GITHUB_SHA.json"
+            git add "results/$GITHUB_SHA.json"
+            if ! git diff --cached --quiet; then
+              git commit -m "Add benchmarks for $GITHUB_SHA"
+            fi
+
+            if git push origin HEAD:benchmark-results; then
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          echo "Unable to update benchmark-results after three attempts" >&2
+          exit 1
