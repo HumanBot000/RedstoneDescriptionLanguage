@@ -72,8 +72,9 @@ def find_path(net: str, tree: dict[Coord, Node], target: Coord, grid: Grid,
             )
             if any(c <= total_cost and s >= next_node.strength
                    for c, s in visited_states.get(next_node.pos, ())):
+                # Save us heap work of later popping it anyway
                 continue
-            estimated_total = total_cost + 1.5 * distance(next_node.pos, target)
+            estimated_total = total_cost + 1.5 * distance(next_node.pos, target)    # near target > cost so far
             heapq.heappush(
                 pending_nodes,
                 (
