@@ -29,6 +29,9 @@ class Node:
             node = node.parent
 
 
+NO_VICTIMS: frozenset = frozenset()
+
+
 def touches_any(pos: Coord, occupied: set, allowed: Optional[Coord]) -> bool:
     """Is there dust or a repeater (other than `allowed`) next to pos?"""
     x, y, z = pos
@@ -76,19 +79,22 @@ def neighbors(node: Node, net: str, grid: Grid, occupied: set,
                 victims = grid.conflicts(pos, net)
                 if victims is None or not fits_path(node.pos, [pos], air, occupied, airs):
                     continue
-                air_victims = grid.air_conflicts(air, net) if air else set()
-                if victims is None or air_victims is None:
+                air_victims = grid.air_conflicts(air, net) if air else NO_VICTIMS
+                if air_victims is None:
                     continue
                 cost = DUST_COST if dy == 0 else CLIMB_COST
                 yield Node(pos, node.strength - 1, node, air=air,
-                           victims=frozenset(victims | air_victims)), cost
+                           victims=frozenset(victims | air_victims) if victims or air_victims else NO_VICTIMS), cost
 
         # repeater: straight and flat, two blocks
         repeater = (x + dx, y, z + dz)
         output = (x + 2 * dx, y, z + 2 * dz)
-        if repeater in grid.access or not fits_path(node.pos, [repeater, output], None, occupied, airs):
+        if repeater in grid.access:
             continue
-        first, second = grid.conflicts(repeater, net), grid.conflicts(output, net)
-        if first is not None and second is not None:
+        first = grid.conflicts(repeater, net)
+        if first is None:
+            continue
+        second = grid.conflicts(output, net)
+        if second is not None and fits_path(node.pos, [repeater, output], None, occupied, airs):
             yield Node(output, 15, node, repeater=repeater,
-                       victims=frozenset(first | second)), REPEATER_COST
+                       victims=frozenset(first | second) if first or second else NO_VICTIMS), REPEATER_COST
