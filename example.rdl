@@ -1,11 +1,24 @@
-in a
-in b
-in cin
+# 4:1 multiplexer plus a few flags.
+in s0
+in s1
+in d0
+in d1
+in d2
+in d3
 
-p = or(a,b)
-q = nand(a,b)
-x = and(p,q)
-s = or(x,cin)
-t = nand(x,cin)
-sum = and(s,t)
-carry = nand(q,t)
+ns0 = nand(s0)
+ns1 = nand(s1)
+
+m0 = and(ns1,ns0,d0)
+m1 = and(ns1,s0,d1)
+m2 = and(s1,ns0,d2)
+m3 = and(s1,s0,d3)
+y = or(m0,m1,m2,m3)
+
+all = and(d0,d1,d2,d3)
+any = or(d0,d1,d2,d3)
+mixed = nand(all,y)     # y is several levels deeper than the data inputs
+flag = and(any,mixed,s0)
+
+out(y)
+out(flag)
