@@ -3,3 +3,7 @@ __pycache__/
 *.litematic
 .venv/
 .idea/
+build/
+*.so
+*.pyd
+.routing.sha1
