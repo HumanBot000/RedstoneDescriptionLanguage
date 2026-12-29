@@ -23,7 +23,7 @@ class Node:
     victims: frozenset = frozenset()  # nets this step collides with
 
     def chain(self) -> Iterator["Node"]:
-        node = self
+        node: Optional["Node"] = self
         while node:
             yield node
             node = node.parent

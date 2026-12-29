@@ -2,7 +2,6 @@
 import heapq
 from collections import Counter, deque
 from itertools import count
-
 from cells.cell import Cell, Coord
 from models.netlist import Net, Netlist, PinRef
 from routing.grid import Grid
@@ -27,8 +26,8 @@ def find_path(net: str, tree: dict[Coord, Node], target: Coord, grid: Grid,
     Running into other nets is allowed but expensive.
     """
     insertion_order = count()
-    pending_nodes = [
-        (distance(node.pos, target), next(insertion_order), 0.0, node)
+    pending_nodes: list[tuple[float, int, float, Node]] = [
+        (float(distance(node.pos, target)), next(insertion_order), 0.0, node)
         for node in tree.values()
     ]
     heapq.heapify(pending_nodes)
@@ -43,6 +42,7 @@ def find_path(net: str, tree: dict[Coord, Node], target: Coord, grid: Grid,
     def own_blocks(node: Node) -> tuple[set, set]:
         """The parent's sets plus this node; parents are expanded first."""
         if node not in own:
+            assert node.parent is not None
             occupied, airs = own[node.parent]
             added = {node.pos, node.repeater} if node.repeater else {node.pos}
             own[node] = (occupied | added, airs | {node.air} if node.air else airs)
