@@ -42,4 +42,8 @@ def analyze(nodes: List[ASTNode]):
             defined_identifiers.add(node.target)
 
 if __name__ == '__main__':
-    analyze([InputDecl(name='a', line=1), GateAssign(target=None, gate='out', inputs=['a'], line=2)])
+    analyze([InputDecl(name='a', line=1),
+InputDecl(name='b', line=2),
+GateAssign(target='$0', gate='nand', inputs=['a'], line=3),
+GateAssign(target='x', gate='nand', inputs=['$0', 'b'], line=3),
+])

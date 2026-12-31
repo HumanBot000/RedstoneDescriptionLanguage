@@ -34,12 +34,13 @@ An output file defaults to `<source name>.litematic` in the current directory.
 Currently Supported Syntax:
 - input declarations
 - NAND, OR, AND gates with variable input sizes
+- Nesting of any depth
 - Output declarations
 ```text
 in a
 in b
 x = nand(a, b)
-y = and(a, b, x)
+y = and(or(a,b) x)
 z = or(x, y, a)
 out(z)
 ```
@@ -51,6 +52,11 @@ Supported gates:
 | `target = nand(a, b, ...)` | NAND gate |
 | `target = or(a, b, ...)` | OR gate |
 | `out(signal)` | Define an output signal (redstone lamp or further processing)|
+
+Gates can be nested to any depth, except `out`:
+```text
+x = nand(or(a, b), nand(c))
+```
 Identifiers may contain letters, digits, and underscores, but must start with
 a letter or underscore. Lines beginning with `#` are comments.
 The compiler reports undefined identifiers, duplicate declarations, invalid
