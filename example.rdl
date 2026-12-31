@@ -17,7 +17,7 @@ y = or(m0,m1,m2,m3)
 
 all = and(d0,d1,d2,d3)
 any = or(d0,d1,d2,d3)
-mixed = nand(all,y)     # y is several levels deeper than the data inputs
+mixed = nand(all,y)
 flag = and(any,mixed,s0)
 
 out(y)
