@@ -1,0 +1,59 @@
+{
+  "commit_hash": "0268c8ec5425987fb52484fc671782653c6e62bf",
+  "runner": {
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "python": "3.11.18"
+  },
+  "benchmarks": {
+    "01_wire": {
+      "0268c8ec5425987fb52484fc671782653c6e62bf": {
+        "layouts_tried": 2,
+        "first_layout_s": 0.0014925010000013117,
+        "total_s": 0.0017364850000021192,
+        "footprint": 5,
+        "dust": 2,
+        "repeaters": 0,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "02_xor": {
+      "0268c8ec5425987fb52484fc671782653c6e62bf": {
+        "layouts_tried": 8,
+        "first_layout_s": 0.006923139000001299,
+        "total_s": 2.9677408619999994,
+        "footprint": 270,
+        "dust": 52,
+        "repeaters": 1,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "03_half_adder": {
+      "0268c8ec5425987fb52484fc671782653c6e62bf": {
+        "layouts_tried": 8,
+        "first_layout_s": 0.010795834999996146,
+        "total_s": 4.169127953999997,
+        "footprint": 351,
+        "dust": 58,
+        "repeaters": 2,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "04_full_adder": {
+      "0268c8ec5425987fb52484fc671782653c6e62bf": {
+        "layouts_tried": 12,
+        "first_layout_s": 8.680446232000001,
+        "total_s": 72.92486501500001,
+        "footprint": 874,
+        "dust": 163,
+        "repeaters": 7,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    }
+  }
+}
