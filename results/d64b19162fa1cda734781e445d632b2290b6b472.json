@@ -1,0 +1,59 @@
+{
+  "commit_hash": "d64b19162fa1cda734781e445d632b2290b6b472",
+  "runner": {
+    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "architecture": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+    "python": "3.11.18"
+  },
+  "benchmarks": {
+    "01_wire": {
+      "d64b19162fa1cda734781e445d632b2290b6b472": {
+        "layouts_tried": 2,
+        "first_layout_s": 0.0006049480000172025,
+        "total_s": 0.0007518810000135545,
+        "footprint": 5,
+        "dust": 2,
+        "repeaters": 0,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "02_xor": {
+      "d64b19162fa1cda734781e445d632b2290b6b472": {
+        "layouts_tried": 8,
+        "first_layout_s": 0.005367851000016799,
+        "total_s": 2.192556646000014,
+        "footprint": 270,
+        "dust": 52,
+        "repeaters": 1,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "03_half_adder": {
+      "d64b19162fa1cda734781e445d632b2290b6b472": {
+        "layouts_tried": 8,
+        "first_layout_s": 0.006207437000000482,
+        "total_s": 2.6218864190000204,
+        "footprint": 351,
+        "dust": 58,
+        "repeaters": 2,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "04_full_adder": {
+      "d64b19162fa1cda734781e445d632b2290b6b472": {
+        "layouts_tried": 12,
+        "first_layout_s": 5.420075859999997,
+        "total_s": 47.984462388,
+        "footprint": 874,
+        "dust": 163,
+        "repeaters": 7,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    }
+  }
+}
