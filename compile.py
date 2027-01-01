@@ -43,7 +43,7 @@ def try_layout(netlist, cells, spacing: int, channels: list[int]):
 
 
 def find_initial_layout(netlist, cells, gap_count: int):
-    for attempt in range(1, ATTEMPTS):
+    for attempt in range(1 if len(netlist.components) > 24 else 0, ATTEMPTS):
         spacing = 2 + attempt
         channels = [placer.CHANNEL_LENGTH + 2 * attempt] * gap_count
         try:
