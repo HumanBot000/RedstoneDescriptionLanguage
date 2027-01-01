@@ -1,0 +1,59 @@
+{
+  "commit_hash": "d0c0146b290c28399f6f371c8ad2a2e65bc7049d",
+  "runner": {
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.11.18"
+  },
+  "benchmarks": {
+    "01_wire": {
+      "d0c0146b290c28399f6f371c8ad2a2e65bc7049d": {
+        "layouts_tried": 1,
+        "first_layout_s": 0.0005698730000034402,
+        "total_s": 0.001007030000000242,
+        "footprint": 5,
+        "dust": 2,
+        "repeaters": 0,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "02_xor": {
+      "d0c0146b290c28399f6f371c8ad2a2e65bc7049d": {
+        "layouts_tried": 1,
+        "first_layout_s": 0.006199250999998185,
+        "total_s": 1.2484696,
+        "footprint": 270,
+        "dust": 52,
+        "repeaters": 1,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "03_half_adder": {
+      "d0c0146b290c28399f6f371c8ad2a2e65bc7049d": {
+        "layouts_tried": 1,
+        "first_layout_s": 0.007157888999998363,
+        "total_s": 1.5957307049999976,
+        "footprint": 351,
+        "dust": 58,
+        "repeaters": 2,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "04_full_adder": {
+      "d0c0146b290c28399f6f371c8ad2a2e65bc7049d": {
+        "layouts_tried": 1,
+        "first_layout_s": 6.018016911000004,
+        "total_s": 13.365733918000004,
+        "footprint": 874,
+        "dust": 166,
+        "repeaters": 7,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    }
+  }
+}
