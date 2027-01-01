@@ -1,5 +1,5 @@
 from cells.bus import merge_bus
-from cells.cell import PIN_Y, SOLID, Cell, Coord, dust
+from cells.cell import PIN_Y, SOLID, Cell, Coord, dust, place_on_solid
 
 # The output pin sits in the middle of the bus, at most (inputs - 1) blocks
 # away from the farthest torch. Dust carries a signal 14 blocks further.
@@ -22,8 +22,7 @@ def nand_cell(inputs: int = 2) -> Cell:
 
     for i in range(inputs):
         x = 2 * i
-        blocks[(x, 0, 0)] = SOLID
-        blocks[(x, PIN_Y, 0)] = dust("north", "south")
+        place_on_solid(blocks, x, 0, dust("north", "south"))
         blocks[(x, PIN_Y, 1)] = SOLID
         blocks[(x, PIN_Y, 2)] = "minecraft:redstone_wall_torch[facing=south]"
         pins[f"IN{i}"] = (x, PIN_Y, 0)

@@ -1,0 +1,32 @@
+# 1-bit ALU slice using xor
+#
+#   op1 op0 | result
+#    0   0  | a AND b
+#    0   1  | a OR b
+#    1   0  | a XOR b
+#    1   1  | a + b + cin   (carry goes to cout)
+#
+in a
+in b
+in cin
+in op0
+in op1
+
+ns0 = nand(op0)
+ns1 = nand(op1)
+
+both = and(a, b)
+either = or(a, b)
+half = xor(a, b)
+
+result = or(
+    and(ns1, ns0, both),
+    and(ns1, op0, either),
+    and(op1, ns0, half),
+    and(op1, op0, xor(half, cin))    # sum
+)
+
+cout = and(op1, op0, or(both, and(half, cin)))
+
+out(result)
+out(cout)

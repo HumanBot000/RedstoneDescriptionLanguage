@@ -1,5 +1,5 @@
 from cells.bus import merge_bus
-from cells.cell import PIN_Y, SOLID, Cell, Coord, dust
+from cells.cell import PIN_Y, SOLID, Cell, Coord, dust, place_on_solid
 
 # The farthest torch is (inputs - 1) blocks from the middle of the bus, and one
 # more dust leads into the output inverter. With 15 inputs that dust would be dead.
@@ -24,20 +24,17 @@ def and_cell(inputs: int = 2) -> Cell:
 
     for i in range(inputs):
         x = 2 * i
-        blocks[(x, 0, 0)] = SOLID
-        blocks[(x, PIN_Y, 0)] = dust("north", "south")
+        place_on_solid(blocks, x, 0, dust("north", "south"))
         blocks[(x, PIN_Y, 1)] = SOLID
         blocks[(x, PIN_Y, 2)] = "minecraft:redstone_wall_torch[facing=south]"
         pins[f"IN{i}"] = (x, PIN_Y, 0)
 
     mid, _, _ = merge_bus(blocks, inputs, z=3, south=True)
 
-    blocks[(mid, 0, 4)] = SOLID
-    blocks[(mid, PIN_Y, 4)] = dust("north", "south")  # points into the block, so powers it
+    place_on_solid(blocks, mid, 4, dust("north", "south"))  # points into the block, so powers it
     blocks[(mid, PIN_Y, 5)] = SOLID
     blocks[(mid, PIN_Y, 6)] = "minecraft:redstone_wall_torch[facing=south]"
-    blocks[(mid, 0, 7)] = SOLID
-    blocks[(mid, PIN_Y, 7)] = dust("north", "south")
+    place_on_solid(blocks, mid, 7, dust("north", "south"))
     pins["OUT"] = (mid, PIN_Y, 7)
 
     # output_strength stays 15: the output is refreshed by its own torch

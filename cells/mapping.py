@@ -4,7 +4,8 @@ from cells.input_cell import input_cell
 from cells.nand_cell import nand_cell
 from cells.or_cell import or_cell
 from cells.output_cell import output_cell
-from models.component import AND, NAND, OR, Component, Input, PortDirection, Output
+from cells.xor_cell import xor_cell
+from models.component import AND, NAND, OR, XOR, Component, Input, PortDirection, Output
 from models.netlist import Netlist
 
 
@@ -17,6 +18,7 @@ CELL_BUILDERS = {
     AND: lambda component: and_cell(input_count(component)),
     NAND: lambda component: nand_cell(input_count(component)),
     OR: lambda component: or_cell(input_count(component)),
+    XOR: lambda component: xor_cell(input_count(component)),
     Output: lambda component: output_cell()
 }
 

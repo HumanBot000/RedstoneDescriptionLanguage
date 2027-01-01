@@ -19,6 +19,17 @@ def dust(*sides: str) -> str:
     return f"minecraft:redstone_wire[{states}]"
 
 
+def repeater(facing: str) -> str:
+    """Block state of a repeater; `facing` is the side its input is on."""
+    return f"minecraft:repeater[facing={facing},delay=1]"
+
+
+def place_on_solid(blocks: dict[Coord, str], x: int, z: int, block: str) -> None:
+    """Put `block` at pin height together with the solid block it rests on."""
+    blocks[(x, 0, z)] = SOLID
+    blocks[(x, PIN_Y, z)] = block
+
+
 @dataclass
 class Cell:
     name: str

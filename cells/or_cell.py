@@ -1,5 +1,5 @@
 from cells.bus import merge_bus
-from cells.cell import PIN_Y, SOLID, Cell, Coord, dust
+from cells.cell import PIN_Y, Cell, Coord, dust, place_on_solid, repeater
 
 # With 15 inputs the output pin would only carry strength 1, so the router's
 # first dust behind it would be dead.
@@ -25,11 +25,8 @@ def or_cell(inputs: int = 2) -> Cell:
 
     for i in range(inputs):
         x = 2 * i
-        blocks[(x, 0, 0)] = SOLID
-        blocks[(x, PIN_Y, 0)] = dust("north", "south")
-        blocks[(x, 0, 1)] = SOLID
-        # a repeater "faces" its input side
-        blocks[(x, PIN_Y, 1)] = "minecraft:repeater[facing=north,delay=1]"
+        place_on_solid(blocks, x, 0, dust("north", "south"))
+        place_on_solid(blocks, x, 1, repeater("north"))
         pins[f"IN{i}"] = (x, PIN_Y, 0)
 
     pins["OUT"] = merge_bus(blocks, inputs, z=2)

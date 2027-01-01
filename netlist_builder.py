@@ -1,8 +1,8 @@
-from models.component import AND, NAND, OR, Input, Output
+from models.component import AND, NAND, OR, XOR, Input, Output
 from models.netlist import Net, Netlist, PinRef
 from models.node import ASTNode, GateAssign, InputDecl
 
-GATES = {"and": AND, "nand": NAND, "or": OR}
+GATES = {"and": AND, "nand": NAND, "or": OR, "xor": XOR}
 
 
 def build_netlist(nodes: list[ASTNode]) -> Netlist:

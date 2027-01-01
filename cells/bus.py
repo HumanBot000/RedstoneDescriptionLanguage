@@ -1,5 +1,5 @@
 """Dust bus that merges several signal columns into one output pin."""
-from cells.cell import PIN_Y, SOLID, Coord, dust
+from cells.cell import Coord, PIN_Y, dust, place_on_solid
 
 
 def merge_bus(blocks: dict[Coord, str], inputs: int, z: int, south: bool = False) -> Coord:
@@ -19,6 +19,5 @@ def merge_bus(blocks: dict[Coord, str], inputs: int, z: int, south: bool = False
             sides.append("east")
         if south and x == inputs - 1:
             sides.append("south")
-        blocks[(x, 0, z)] = SOLID
-        blocks[(x, PIN_Y, z)] = dust(*sides)
+        place_on_solid(blocks, x, z, dust(*sides))
     return (inputs - 1, PIN_Y, z)
