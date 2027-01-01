@@ -21,6 +21,7 @@ else:
 
 from analyzer import analyze
 from netlist_builder import build_netlist
+from lower import lower
 from cells.mapping import map_netlist
 from emitter import build_blocks, export_litematic
 from lexer import lex
@@ -42,7 +43,7 @@ def try_layout(netlist, cells, spacing: int, channels: list[int]):
 
 
 def find_initial_layout(netlist, cells, gap_count: int):
-    for attempt in range(ATTEMPTS):
+    for attempt in range(1 if len(netlist.components) > 24 else 0, ATTEMPTS):
         spacing = 2 + attempt
         channels = [placer.CHANNEL_LENGTH + 2 * attempt] * gap_count
         try:
@@ -57,7 +58,7 @@ def compile_source(source: str, shrink: bool = True):
     syntax_tree = Parser(tokens).parse()
     print(syntax_tree)
     analyze(syntax_tree)
-    netlist = build_netlist(syntax_tree)
+    netlist = build_netlist(lower(syntax_tree))
     component_cells = map_netlist(netlist)
 
     gap_count = max(levelize(netlist).values(), default=0)
