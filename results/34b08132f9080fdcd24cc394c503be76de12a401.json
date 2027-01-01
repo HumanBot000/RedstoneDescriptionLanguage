@@ -1,0 +1,59 @@
+{
+  "commit_hash": "34b08132f9080fdcd24cc394c503be76de12a401",
+  "runner": {
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "architecture": "x86_64",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "python": "3.11.18"
+  },
+  "benchmarks": {
+    "01_wire": {
+      "34b08132f9080fdcd24cc394c503be76de12a401": {
+        "layouts_tried": 1,
+        "first_layout_s": 0.0008244060000208719,
+        "total_s": 0.0013694590000170592,
+        "footprint": 5,
+        "dust": 2,
+        "repeaters": 0,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "02_xor": {
+      "34b08132f9080fdcd24cc394c503be76de12a401": {
+        "layouts_tried": 1,
+        "first_layout_s": 0.008372708999985434,
+        "total_s": 1.443960307999987,
+        "footprint": 270,
+        "dust": 52,
+        "repeaters": 1,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "03_half_adder": {
+      "34b08132f9080fdcd24cc394c503be76de12a401": {
+        "layouts_tried": 1,
+        "first_layout_s": 0.009644174000015937,
+        "total_s": 1.8145112379999944,
+        "footprint": 351,
+        "dust": 58,
+        "repeaters": 2,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    },
+    "04_full_adder": {
+      "34b08132f9080fdcd24cc394c503be76de12a401": {
+        "layouts_tried": 1,
+        "first_layout_s": 6.830223332000003,
+        "total_s": 14.685843968,
+        "footprint": 874,
+        "dust": 166,
+        "repeaters": 7,
+        "valid": true,
+        "spread_s": 0.0
+      }
+    }
+  }
+}
