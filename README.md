@@ -114,6 +114,6 @@ Run from the repository root. Additional benchmark usage is documented in
   
 ## Current To-dos
 - Improve generation speed
-- Support nested gate syntax ``x = nand(or(a,b) , nand(c))``
+
 
 Contributions are welcome
