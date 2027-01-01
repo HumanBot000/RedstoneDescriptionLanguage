@@ -6,13 +6,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = ("routing/moves.py", "routing/grid.py", "routing/router.py")
+# Not compiled, but mypyc builds type checks for what they define into the binary.
+DEPENDENCIES = ("cells/cell.py", "models/netlist.py", "models/component.py")
 STAMP = ROOT / ".routing.sha1"
 
 
 def source_hash() -> str:
     # the interpreter is included: a build only works for the Python it was made with
     digest = hashlib.sha1(sys.implementation.cache_tag.encode())
-    for name in SOURCES:
+    for name in SOURCES + DEPENDENCIES:
         digest.update((ROOT / name).read_bytes())
     return digest.hexdigest()
 
@@ -35,7 +37,8 @@ def is_current() -> bool:
     if not STAMP.exists() or STAMP.read_text() != source_hash():
         return False
     built = {path.name.split(".")[0] for path in compiled_files()}
-    return {Path(name).stem for name in SOURCES} <= built
+    has_shared_library = any(name.endswith("__mypyc") for name in built)
+    return has_shared_library and {Path(name).stem for name in SOURCES} <= built
 
 
 def prepare(build: bool = True, force: bool = False) -> None:
