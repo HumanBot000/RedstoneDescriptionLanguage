@@ -29,17 +29,16 @@ from placement.levelize import levelize
 from placement.placer import place
 from routing.grid import Grid
 from routing.router import RoutingError, route
+from shrink import shrink_channels
 from placement import placer
 ATTEMPTS = 10
 MIN_CHANNEL = 2
-# A size that does not fit makes nets rip each other up until the router gives up, so trial layouts give up much earlier than the initial one.
-TRIAL_ATTEMPTS_PER_NET = 5
 
 
-def try_layout(netlist, cells, spacing: int, channels: list[int], **router_options):
+def try_layout(netlist, cells, spacing: int, channels: list[int]):
     origins = place(netlist, cells, spacing=spacing, channels=channels)
     grid = Grid(netlist, cells, origins)
-    return origins, route(netlist, cells, origins, grid, **router_options)
+    return origins, route(netlist, cells, origins, grid)
 
 
 def find_initial_layout(netlist, cells, gap_count: int):
@@ -51,22 +50,6 @@ def find_initial_layout(netlist, cells, gap_count: int):
         except RoutingError as error:
             print(f"spacing={spacing}, channels={channels}: {error}")
     raise RoutingError(f"Not routable after {ATTEMPTS} attempts")
-
-
-def shrink_channels(netlist, cells, spacing: int, channels: list[int], layout):
-    """Shrink one gap at a time to the smallest size that still routes."""
-    for gap, current in enumerate(channels):
-        for size in range(MIN_CHANNEL, current):
-            candidate = [*channels[:gap], size, *channels[gap + 1:]]
-            print(f"Trying channels={candidate}", flush=True)
-            try:
-                layout = try_layout(netlist, cells, spacing, candidate,
-                                    attempts_per_net=TRIAL_ATTEMPTS_PER_NET)
-            except RoutingError:
-                continue
-            channels = candidate
-            break
-    return channels, layout
 
 
 def compile_source(source: str, shrink: bool = True):
@@ -81,7 +64,7 @@ def compile_source(source: str, shrink: bool = True):
     spacing, channels, layout = find_initial_layout(netlist, component_cells, gap_count)
     if shrink:
         channels, layout = shrink_channels(
-            netlist, component_cells, spacing, channels, layout)
+            netlist, component_cells, spacing, channels, layout, MIN_CHANNEL)
     origins, routes = layout
     print(f"Final channels={channels}")
     return netlist, component_cells, origins, routes
@@ -94,7 +77,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("source", nargs="?", type=Path,
                         help="RDL file (default: %(default)s)")
     parser.add_argument("-o", "--output", type=Path,
-                        help="output file (default: <source name>.litematic here)")
+                        help="output file (default: <source name>.litematic)")
     parser.add_argument("--name", help="schematic name (default: source name)")
     parser.add_argument("--fast", action="store_true",
                         help="skip channel shrinking: quicker, but a larger build")
